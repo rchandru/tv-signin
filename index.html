@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Finish on your TV</title>
+<style>
+body{margin:0;min-height:100vh;box-sizing:border-box;padding:40px 24px;background:#FFF7FB;color:#2B1330;font:18px/1.45 system-ui,sans-serif}
+h1{margin:0;font-size:40px;line-height:1.05}
+a{display:block;margin-top:32px;padding:18px;background:#2B1330;color:#FFF7FB;text-align:center;font-weight:700;text-decoration:none}
+a[hidden]{display:none}
+</style>
+</head>
+<body>
+<h1 id="title">Finishing on your TV</h1>
+<p id="text">Keep this phone on the same Wi-Fi as the TV.</p>
+<a id="go" hidden>Continue on the TV</a>
+<script>
+// Google sends the phone here after sign-in. This page hands the one-time code to the TV and keeps nothing.
+// "state" is <TV address>~<random text made by the TV>. Only home network addresses are accepted, so this page can't be used to send anyone elsewhere.
+(function () {
+  var q = new URLSearchParams(location.search), state = q.get('state') || '', tv = state.split('~')[0], code = q.get('code');
+  history.replaceState(null, '', location.pathname);
+  var part = '(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)';
+  var home = new RegExp('^(10\\.' + part + '|192\\.168|172\\.(1[6-9]|2\\d|3[01]))\\.' + part + '\\.' + part + ':\\d{4,5}$');
+  if (!home.test(tv) || (!code && !q.get('error'))) {
+    document.getElementById('title').textContent = 'Start again on the TV';
+    document.getElementById('text').textContent = 'Open Setup on the TV and scan the new code.';
+    return;
+  }
+  var to = 'http://' + tv + '/done?state=' + encodeURIComponent(state) + (code ? '&code=' + encodeURIComponent(code) : '&error=' + encodeURIComponent(q.get('error')));
+  var go = document.getElementById('go');
+  go.href = to;
+  go.hidden = false;
+  location.replace(to);
+})();
+</script>
+</body>
+</html>
